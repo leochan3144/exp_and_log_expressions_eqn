@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Algebra Master: Mixed Advanced</title>
+    <script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <style>
+        :root {
+            --primary: #2c3e50;
+            --accent: #2980b9; /* Blue for mixed theme */
+            --bg: #f4f6f7;
+            --red: #c0392b;
+            --green: #27ae60;
+            --orange: #d35400;
+            --paper: #ffffff;
+        }
+
+        body {
+            font-family: 'Segoe UI', 'Roboto', Helvetica, Arial, sans-serif;
+            background-color: var(--bg);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .container {
+            background: var(--paper);
+            width: 100%;
+            max-width: 650px;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Header */
+        .header {
+            background: var(--primary);
+            color: white;
+            padding: 15px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 1.1rem;
+            border-bottom: 4px solid var(--accent);
+        }
+
+        .score-box {
+            background: rgba(255,255,255,0.15);
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-weight: 600;
+        }
+
+        /* Question Area */
+        .question-area {
+            padding: 40px 20px;
+            text-align: center;
+            background-color: #fff;
+            min-height: 160px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .question-label {
+            font-size: 0.9rem;
+            letter-spacing: 1px;
+            color: var(--accent);
+            margin-bottom: 15px;
+            font-weight: 800;
+            text-transform: uppercase;
+        }
+
+        .math-display {
+            font-size: 1.8rem;
+            margin: 5px 0;
+            color: #2c3e50;
+            overflow-x: auto;
+            max-width: 100%;
+            padding: 10px;
+        }
+
+        /* Input Display */
+        .input-wrapper {
+            background: #ecf0f1;
+            padding: 2px;
+            border-top: 1px solid #bdc3c7;
+            border-bottom: 1px solid #bdc3c7;
+            position: relative;
+        }
+        
+        .input-display {
+            background: transparent;
+            padding: 15px;
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 1.4rem;
+            text-align: right;
+            border: none;
+            width: 100%;
+            box-sizing: border-box;
+            outline: none;
+            color: #2c3e50;
+            font-weight: bold;
+        }
+
+        .hint-text {
+            position: absolute;
+            top: 5px;
+            left: 10px;
+            font-size: 0.7rem;
+            color: #7f8c8d;
+            pointer-events: none;
+        }
+
+        /* Keypad (Full version for Algebra support) */
+        .keypad {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 1px;
+            background: #dcdde1;
+            padding-top: 1px;
+        }
+
+        .btn {
+            background: white;
+            border: none;
+            padding: 15px 0;
+            font-size: 1.2rem;
+            cursor: pointer;
+            transition: background 0.1s;
+            color: #2c3e50;
+            touch-action: manipulation;
+        }
+
+        .btn:active { background: #ecf0f1; }
+        .btn.var { color: var(--accent); font-family: 'Times New Roman', serif; font-style: italic; font-weight: bold; }
+        .btn.op { background: #f7f9fa; color: #2c3e50; }
+        .btn.del { background: #e67e22; color: white; }
+        .btn.clear { background: var(--red); color: white; }
+        
+        .btn.exp {
+            background: #e8f6f3;
+            color: #16a085;
+            font-weight: bold;
+            font-size: 1rem;
+        }
+
+        .btn.submit { 
+            grid-column: span 5; 
+            background: var(--green); 
+            color: white; 
+            padding: 18px; 
+            font-size: 1.1rem; 
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        /* Feedback Area */
+        .feedback {
+            display: none;
+            background: #fff;
+            animation: slideUp 0.3s ease-out;
+        }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .feedback-header {
+            padding: 15px 20px;
+            color: white;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .feedback.correct .feedback-header { background: var(--green); }
+        .feedback.wrong .feedback-header { background: var(--red); }
+
+        .solution-content {
+            padding: 20px;
+            background: #fdfdfd;
+            border-bottom: 1px solid #eee;
+        }
+
+        .solution-title {
+            font-weight: bold;
+            color: #7f8c8d;
+            font-size: 0.8rem;
+            margin-bottom: 8px;
+            display: block;
+            border-bottom: 2px solid #eee;
+            padding-bottom: 5px;
+        }
+
+        .formal-math {
+            font-size: 1.1rem;
+            overflow-x: auto;
+            padding: 5px 0;
+        }
+
+        .next-btn {
+            width: 100%;
+            padding: 15px;
+            background: var(--primary);
+            color: white;
+            border: none;
+            font-size: 1rem;
+            cursor: pointer;
+            font-weight: bold;
+            text-transform: uppercase;
+        }
+
+        .warning-text {
+            color: var(--orange);
+            font-weight: bold;
+            display: none;
+            padding: 10px;
+            background: #fef5e7;
+            text-align: center;
+            font-size: 0.9rem;
+        }
+
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="header">
+        <div>Algebra Master: Mixed</div>
+        <div style="display:flex; align-items:center;">
+            <span class="level-indicator" id="level-display" style="margin-right:10px; font-size:0.8rem; opacity:0.8;">Problem 1</span>
+            <div class="score-box">Score: <span id="score">0</span></div>
+        </div>
+    </div>
+
+    <div class="question-area">
+        <div class="question-label" id="q-instruction">...</div>
+        <div class="math-display" id="q-math"></div>
+    </div>
+
+    <div class="input-wrapper">
+        <span class="hint-text">Use keypad below</span>
+        <input type="text" class="input-display" id="user-input" readonly placeholder="?">
+    </div>
+    <div id="inline-warning" class="warning-text"></div>
+
+    <div class="keypad" id="keypad">
+        <button class="btn var" onclick="add('a')">a</button>
+        <button class="btn var" onclick="add('b')">b</button>
+        <button class="btn var" onclick="add('x')">x</button>
+        <button class="btn var" onclick="add('y')">y</button>
+        <button class="btn clear" onclick="clearInput()">C</button>
+        
+        <button class="btn" onclick="add('7')">7</button>
+        <button class="btn" onclick="add('8')">8</button>
+        <button class="btn" onclick="add('9')">9</button>
+        <button class="btn exp" onclick="add('^')">^</button>
+        <button class="btn del" onclick="backspace()">⌫</button>
+
+        <button class="btn" onclick="add('4')">4</button>
+        <button class="btn" onclick="add('5')">5</button>
+        <button class="btn" onclick="add('6')">6</button>
+        <button class="btn op" onclick="add('(')">(</button>
+        <button class="btn op" onclick="add(')')">)</button>
+
+        <button class="btn" onclick="add('1')">1</button>
+        <button class="btn" onclick="add('2')">2</button>
+        <button class="btn" onclick="add('3')">3</button>
+        <button class="btn op" onclick="add('+')">+</button>
+        <button class="btn op" onclick="add('-')">−</button>
+
+        <button class="btn" onclick="add('0')">0</button>
+        <button class="btn op" onclick="add('.')">.</button>
+        <button class="btn op" onclick="add('/')">/</button>
+        <button class="btn op" onclick="add('*')">×</button>
+        <button class="btn op" onclick="add('/')">÷</button>
+        
+        <button class="btn submit" onclick="submitAnswer()">Submit Answer</button>
+    </div>
+
+    <div class="feedback" id="feedback-area">
+        <div class="feedback-header">
+            <span id="feedback-icon"></span>
+            <span id="feedback-title">Correct</span>
+        </div>
+        <div class="solution-content">
+            <span class="solution-title">SOLUTION STEPS</span>
+            <div id="feedback-math" class="formal-math"></div>
+        </div>
+        <button class="next-btn" onclick="nextQuestion()">Next Question →</button>
+    </div>
+</div>
+
+<script>
+    let score = 0;
+    let currentQuestion = null;
+    let problemCount = 0;
+
+    // --- Math Helpers ---
+    const randInt = (min, max) => Math.floor(Math.random() * (max - min + 1)) + min;
+    const randChoice = (arr) => arr[randInt(0, arr.length - 1)];
+
+    class Fraction {
+        constructor(n, d = 1) {
+            if (d < 0) { n = -n; d = -d; }
+            const c = this.gcd(Math.abs(n), Math.abs(d));
+            this.n = n / c;
+            this.d = d / c;
+        }
+        gcd(a, b) { return b === 0 ? a : this.gcd(b, a % b); }
+        add(f) { return new Fraction(this.n * f.d + f.n * this.d, this.d * f.d); }
+        sub(f) { return new Fraction(this.n * f.d - f.n * this.d, this.d * f.d); }
+        mul(f) { return new Fraction(this.n * f.n, this.d * f.d); }
+        toLatex() {
+            if (this.d === 1) return `${this.n}`;
+            return `\\frac{${this.n}}{${this.d}}`;
+        }
+    }
+
+    // --- ALGEBRA GENERATORS (Indices/Roots) ---
+
+    function genRootsDivision() {
+        const x = 'x';
+        const n = randInt(3, 5); 
+        const a = randInt(4, 9); 
+        const m = randInt(2, 4); 
+        const b = randInt(2, 5); 
+        const k = randInt(2, 3); 
+
+        const exp1 = new Fraction(a, n);
+        const exp2 = new Fraction(b * k, m);
+        const finalExp = exp1.sub(exp2);
+
+        const qStr = `\\frac{\\sqrt[${n}]{${x}^${a}}}{(\\sqrt[${m}]{${x}^${b}})^${k}}`;
+        
+        let steps = `\\begin{aligned} \\text{Numerator: } & x^{\\frac{${a}}{${n}}} \\\\`;
+        steps += `\\text{Denominator: } & (x^{\\frac{${b}}{${m}}})^${k} = x^{\\frac{${b*k}}{${m}}} \\\\`;
+        steps += `\\text{Combine: } & x^{${exp1.toLatex()} - ${exp2.toLatex()}} = x^{${finalExp.toLatex()}} \\end{aligned}`;
+
+        return { 
+            type: 'algebra',
+            instruction: 'Simplify fully in index form',
+            latex: qStr, 
+            correctRaw: `x^(${finalExp.n}/${finalExp.d})`, 
+            displaySolution: steps 
+        };
+    }
+
+    function genNestedRoots() {
+        const x = 'x';
+        const n = randInt(3, 4); 
+        const a = randInt(2, 5); 
+        const innerExp = new Fraction(2*a + 1, 2);
+        const finalExp = innerExp.mul(new Fraction(1, n));
+        const qStr = `\\sqrt[${n}]{ ${x}^${a} \\times \\sqrt{${x}} }`;
+
+        let steps = `\\begin{aligned} \\text{Inside: } & x^${a} \\cdot x^{0.5} = x^{${innerExp.toLatex()}} \\\\`;
+        steps += `\\text{Total: } & (x^{${innerExp.toLatex()}})^{\\frac{1}{${n}}} = x^{${finalExp.toLatex()}} \\end{aligned}`;
+
+        return { 
+            type: 'algebra',
+            instruction: 'Simplify fully in index form',
+            latex: qStr, 
+            correctRaw: `x^(${finalExp.n}/${finalExp.d})`, 
+            displaySolution: steps 
+        };
+    }
+
+    function genComplexMultiVar() {
+        const k1 = 2; const p = randInt(2, 6); const q = randInt(2, 6);
+        const k2 = 3; 
+        const bases = [8, 27, 64];
+        const C = randChoice(bases);
+        const C_root = Math.round(Math.pow(C, 1/3)); 
+        const s = 3; const outerP = 2;
+
+        // Simplified for brevity of code logic:
+        const r1_a = new Fraction(p, k1);
+        const r1_b = new Fraction(q, k1);
+        const coeff = Math.pow(C_root, outerP);
+        const r2_a = new Fraction(outerP, k2); 
+        const r2_b = new Fraction(-s * outerP, k2); 
+
+        const finalCoeff = new Fraction(1, coeff);
+        const finalA = r1_a.sub(r2_a);
+        const finalB = r1_b.sub(r2_b);
+
+        const qStr = `(a^${p} b^${q})^{\\frac{1}{${k1}}} \\div (\\sqrt[${k2}]{\\frac{${C}a}{b^${s}}})^${outerP}`;
+
+        let steps = `\\begin{aligned} \\text{Result: } & ${finalCoeff.toLatex()} a^{${finalA.toLatex()}} b^{${finalB.toLatex()}} \\end{aligned}`;
+
+        return {
+            type: 'algebra',
+            instruction: 'Simplify fully',
+            latex: qStr,
+            correctRaw: `(1/${coeff}) * a^(${finalA.n}/${finalA.d}) * b^(${finalB.n}/${finalB.d})`,
+            displaySolution: steps
+        }
+    }
+
+    // --- LOGARITHM GENERATORS ---
+
+    function genLogFraction() {
+        // Reuse logic from previous turn
+        const x = 'x';
+        const p1 = 4; const p2 = -1; // Num total 3
+        const p3 = 2; const p4 = 0.5; // Denom total 1.5 -> Ans 2
+        
+        // Randomize slightly
+        const scale = randInt(1, 3);
+        const numVal = 1.5 * scale;
+        const p1_adj = numVal - p2; // Adjustable power
+        
+        const qStr = `\\frac{\\log x^{${p1_adj}} + \\log (1/x)}{\\log x^2 - \\log \\sqrt{x}}`;
+        
+        let steps = `\\begin{aligned} \\text{Num: } & ${p1_adj}\\log x - 1\\log x = ${numVal}\\log x \\\\`;
+        steps += `\\text{Den: } & 2\\log x - 0.5\\log x = 1.5\\log x \\\\`;
+        steps += `\\text{Result: } & ${numVal} / 1.5 = ${scale} \\end{aligned}`;
+
+        return { 
+            type: 'numeric',
+            instruction: 'Evaluate the expression',
+            latex: qStr, 
+            correctVal: scale,
+            displaySolution: steps 
+        };
+    }
+
+    function genLogVarCancel() {
+        const base = randChoice([4, 8, 9, 27]);
+        const n = 2;
+        // Log_b(sqrt(b)) -> 0.5
+        const qStr = `\\log_{${base}} \\sqrt{${base} a} - \\frac{1}{2}\\log_{${base}} a`;
+        const ans = 0.5;
+
+        return {
+            type: 'numeric',
+            instruction: 'Evaluate',
+            latex: qStr,
+            correctVal: ans,
+            displaySolution: `\\text{Terms with } a \\text{ cancel out. Result is } \\log_{${base}} \\sqrt{${base}} = 0.5`
+        };
+    }
+
+    function genLogChain() {
+        const n = randInt(2, 5);
+        const qStr = `\\log_a b^${n} \\times \\log_b a`;
+        
+        return {
+            type: 'numeric',
+            instruction: 'Evaluate',
+            latex: qStr,
+            correctVal: n,
+            displaySolution: `\\text{Chain rule: } (n \\log_a b) \\times (\\log_b a) = n`
+        };
+    }
+
+    // --- MAIN ENGINE ---
+
+    function newQuestion() {
+        document.getElementById('feedback-area').style.display = 'none';
+        document.getElementById('inline-warning').style.display = 'none';
+        document.getElementById('keypad').style.display = 'grid';
+        document.getElementById('user-input').value = '';
+
+        problemCount++;
+        document.getElementById('level-display').innerText = `Problem ${problemCount}`;
+
+        // Cycle through all 6 types (3 Algebra + 3 Log)
+        const types = [
+            genRootsDivision, genNestedRoots, genComplexMultiVar, // Algebra
+            genLogFraction, genLogVarCancel, genLogChain        // Logarithm
+        ];
+        
+        const typeIndex = (problemCount - 1) % types.length;
+        currentQuestion = types[typeIndex]();
+        
+        document.getElementById('q-instruction').innerText = currentQuestion.instruction;
+        document.getElementById('q-math').innerHTML = `$$${currentQuestion.latex}$$`;
+        MathJax.typesetPromise();
+    }
+
+    function checkAnswer() {
+        const input = document.getElementById('user-input').value;
+        if (!input.trim()) return false;
+
+        if (currentQuestion.type === 'numeric') {
+            // Logarithm Logic
+            let userNum;
+            try {
+                if (input.includes('/')) {
+                    const parts = input.split('/');
+                    userNum = parseFloat(parts[0]) / parseFloat(parts[1]);
+                } else {
+                    userNum = parseFloat(input);
+                }
+                return Math.abs(userNum - currentQuestion.correctVal) < 0.001;
+            } catch { return false; }
+        } else {
+            // Algebra Logic (Random Substitution)
+            let cleanInput = input.replace(/\^/g, '**').replace(/×/g, '*')
+                                  .replace(/÷/g, '/')
+                                  .replace(/(\d)([a-z\(])/g, '$1*$2')
+                                  .replace(/([a-z])([a-z])/g, '$1*$2')
+                                  .replace(/([a-z])(\d)/g, '$1*$2');
+            const cleanCorrect = currentQuestion.correctRaw.replace(/\^/g, '**');
+
+            try {
+                const vars = ['x', 'a', 'b'];
+                for (let i = 0; i < 5; i++) {
+                    const valMap = {};
+                    vars.forEach(v => valMap[v] = (Math.random() * 5) + 1.1); 
+                    
+                    const evalStr = (str, vals) => {
+                        let s = str;
+                        vars.forEach(v => { s = s.split(v).join(`(${vals[v]})`); });
+                        return eval(s);
+                    };
+                    
+                    const uVal = evalStr(cleanInput, valMap);
+                    const cVal = evalStr(cleanCorrect, valMap);
+                    if (Math.abs(uVal - cVal) > 0.0001 || isNaN(uVal)) return false;
+                }
+                return true;
+            } catch (e) { return false; }
+        }
+    }
+
+    function submitAnswer() {
+        const warningEl = document.getElementById('inline-warning');
+        const input = document.getElementById('user-input').value;
+
+        // Bracket check
+        if ((input.match(/\(/g) || []).length !== (input.match(/\)/g) || []).length) {
+            warningEl.innerText = "⚠ Mismatched brackets!";
+            warningEl.style.display = 'block';
+            return;
+        }
+
+        if (checkAnswer()) {
+            score++;
+            showFeedback(true);
+        } else {
+            showFeedback(false);
+        }
+        document.getElementById('score').innerText = score;
+    }
+
+    function showFeedback(correct) {
+        const fbArea = document.getElementById('feedback-area');
+        const fbIcon = document.getElementById('feedback-icon');
+        const fbTitle = document.getElementById('feedback-title');
+        const fbMath = document.getElementById('feedback-math');
+        
+        document.getElementById('keypad').style.display = 'none';
+        document.getElementById('inline-warning').style.display = 'none';
+        fbArea.style.display = 'block';
+
+        if (correct) {
+            fbArea.className = 'feedback correct';
+            fbIcon.innerHTML = '✔';
+            fbTitle.innerText = "CORRECT";
+        } else {
+            fbArea.className = 'feedback wrong';
+            fbIcon.innerHTML = '✘';
+            fbTitle.innerText = "INCORRECT";
+        }
+
+        fbMath.innerHTML = `$$${currentQuestion.displaySolution}$$`;
+        MathJax.typesetPromise([fbMath]);
+    }
+
+    // Keypad Functions
+    function add(char) { 
+        document.getElementById('user-input').value += char; 
+        document.getElementById('inline-warning').style.display = 'none'; 
+    }
+    function clearInput() { document.getElementById('user-input').value = ''; }
+    function backspace() { 
+        const el = document.getElementById('user-input'); 
+        el.value = el.value.slice(0, -1); 
+    }
+    function nextQuestion() { newQuestion(); }
+
+    window.onload = newQuestion;
+</script>
+
+</body>
+</html>
